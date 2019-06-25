@@ -54,7 +54,7 @@ A `.gitlab-ci.yml` file describes how each "stage" of your pipeline will work, g
 
 
 #### Running the Pipeline
-To test your pipeline, you have to have your repo on gitlab. 
+To test your pipeline, you have to have your repo on gitlab.  
 
 If your repo is on github, you'll have to mirror it.
 1. Go to the [new project page](https://gitlab.com/projects/new) on gitlab
@@ -62,8 +62,20 @@ If your repo is on github, you'll have to mirror it.
 3. Click on "Github"
 4. List your Github Repositories
 5. Find the Repo you want to import from the list
-  * Make sure the dropdown has "ecaresoft" instead of your username
+    * Make sure the dropdown has "ecaresoft" instead of your username
 6. Click import
+7. After the project is imported, go to the Repo page
+8. Click on "Settings" > "Repository"
+9. Expand the "Mirroring repositories" tab
+10. Create a new pull mirror
+    * Enter the repo url as: `https://USERNAME@github.com/ecaresoft/REPO.git` replacing `USERNAME` & `REPO` with
+      their appropiate values
+    * Select "Pull"
+    * Select "Password"
+    * Enter the password corresponding to the `USERNAME`
+    * Set mirror user as your user
+    * Check both "Overwrite diverged branches" & "Trigger pipelines for mirror updates" boxes
+    * Click mirror repository
 
 After your repo is on Github, you'll have to configure the Runner to run the pipeline.
 1. Go to your Repo page

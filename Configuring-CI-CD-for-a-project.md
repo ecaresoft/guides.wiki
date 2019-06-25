@@ -73,6 +73,8 @@ RUN mix compile
 CMD ["mix" "phx.server"]
 ```
 
+You can read more on `Dockerfile`s in the [Dockerfile Reference](https://docs.docker.com/engine/reference/builder/) documentation
+
 Some examples of `Dockerfile`s:
 * [Taxi Driver](https://github.com/ecaresoft/taxi-driver/blob/develop/Dockerfile) [Javascript/Node(Micro)]
 * [Polaris](https://github.com/ecaresoft/polaris/blob/master/Dockerfile) [Elixir/Phoenix/ElasticSearch]
@@ -84,8 +86,70 @@ Some examples of `Dockerfile`s:
 
 ## 2. Setup docker-compose
 Once the core of the application is dockerized, you also need to add the different services that the
-application needs to be able to function, such as the Database. For that, we use docker-compose to start
+application needs to be able to function, such as the Database. For that, we use docker compose to start
 all of the services and link them together.
+
+Docker compose uses a `docker-compose.yml` file to describe which services to start together with our
+application, as well as which ports, environment variables to setup.
+
+Here is an example of a `docker-compose.yml`:
+```yml
+version: '3'
+# Each key under services represents the name of the
+# service docker-compose will assign to it as well
+# as a container that will be started
+services:
+  db:
+    # remember to be specific on the version
+    image: postgres:11.3-alpine
+    ports:
+      - "5432:5432"
+  elastic:
+    image: elasticsearch6.8.0
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+  api:
+    # if you add image to the core app, it will
+    # name and tag added to the image
+    # compose also supports the ${VAR} syntax to
+    # replace env vars, adding `:-default` sets up a
+    # default value to the var, ie ${VAR:-default}
+    image: "polaris:${DOCKER_TAG:-latest}"
+    # Adding build makes it so compose takes our
+    # Dockerfile and builds it instead of downloading
+    # a image 
+    build:
+      context: ./
+      # Supplies the ARG to the Dockerfile
+      args:
+        - MIX_ENV=${MIV_ENV:-dev}
+    # Work around so that you can use "localhost"
+    # in your application config
+    network_mode: host
+    ports:
+      - "4000:4000"
+    # Setups up the env vars for the container.
+    # You can exec into it and check their values
+    environment:
+      - MIX_ENV=${MIX_ENV:-dev}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=${DB_NAME}
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_POOL_SIZE=${DB_POOL_SIZE}
+      - ELASTIC_URL=${ELASTIC_URL}
+    # Specifies the order or services to be run, ie
+    # waits for DB and Elastic to be up (not ready!)
+    # before starting the API
+    depends_on:
+      - db
+      - elastic
+```
+
+You can read up more on what you can use on the `docker-compose.yml` in the [Compose reference](https://docs.docker.com/compose/compose-file/) documentation
+
 
 Some examples of `docker-compose.yml` files:
 * [Taxi Driver](https://github.com/ecaresoft/taxi-driver/blob/develop/docker-compose.yml)

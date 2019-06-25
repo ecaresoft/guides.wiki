@@ -30,10 +30,23 @@ Some examples of `Dockerfile`s:
 * [Ditto](https://github.com/ecaresoft/ditto/blob/develop/Dockerfile.build) [Java]
 
 ### Setup docker-compose
-TBD
+Once the core of the application is dockerized, you also need to add the different services that the
+application needs to be able to function, such as the Database. For that, we use docker-compose to start
+all of the services and link them together.
+
+Some examples of `docker-compose.yml` files:
+* TBA
 
 ### Add gitlab-ci configuration
-TBD
+After the whole application is ready, you can then add a Pipeline using gitlab.
+
+A `gitlab-ci.yml` file describes how each "stage" of your pipeline will work, generally we have 3 stages:
+* build
+* test
+* deploy
+
+To test your pipeline, you have to have your repo on gitlab. If your repo is on github, you'll have to 
+mirror it.
 
 ### Configure github & gitlab to use the pipeline
 TBD

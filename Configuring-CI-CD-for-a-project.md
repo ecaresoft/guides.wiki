@@ -4,7 +4,7 @@ Setting up a project's CI/CD is easy, you just have to follow these steps:
 2. [Setup docker-compose](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
 3. [Add gitlab-ci configuration](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
 4. [Configure github & gitlab to use the pipeline](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
-5. [Add CD with AWS](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
+5. [Add CD with a Platform](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
 
 ## 1. Create a Dockerfile
 [Docker](https://www.docker.com/) is a container system used by many, and is needed to simplify our test environment. 
@@ -152,13 +152,13 @@ You can read up more on what you can use on the `docker-compose.yml` in the [Com
 
 
 Some examples of `docker-compose.yml` files:
-* [Taxi Driver](https://github.com/ecaresoft/taxi-driver/blob/develop/docker-compose.yml)
-* [Hermes](https://github.com/ecaresoft/hermes/blob/develop/docker-compose.yml)
-* [Ditto](https://github.com/ecaresoft/ditto/blob/develop/docker-compose.yml)
-* [Polaris](https://github.com/ecaresoft/polaris/blob/master/docker-compose.yml)
-* [Apollo API](https://github.com/ecaresoft/apollo-api/blob/master/docker-compose.yml)
-* [Apollo Front](https://github.com/ecaresoft/apollo/blob/master/docker-compose.yml)
-* [Nimbo API](https://github.com/ecaresoft/nimbox-api/blob/develop/docker-compose.yml)
+* [Taxi Driver](https://github.com/ecaresoft/taxi-driver/blob/develop/docker-compose.yml) [Javascript/Node(Micro)]
+* [Hermes](https://github.com/ecaresoft/hermes/blob/develop/docker-compose.yml) [Ruby/Rails]
+* [Ditto](https://github.com/ecaresoft/ditto/blob/develop/docker-compose.yml) [Java]
+* [Polaris](https://github.com/ecaresoft/polaris/blob/master/docker-compose.yml) [Elixir/Phoenix/Elastic]
+* [Apollo API](https://github.com/ecaresoft/apollo-api/blob/master/docker-compose.yml) [Elixir/Phoenix]
+* [Apollo Front](https://github.com/ecaresoft/apollo/blob/master/docker-compose.yml) [Javascript/Node(Ember)]
+* [Nimbo API](https://github.com/ecaresoft/nimbox-api/blob/develop/docker-compose.yml) [Ruby/Rails]
 
 ## 3. Add gitlab-ci configuration
 After the whole application is ready, you can then add a Pipeline using gitlab.
@@ -169,6 +169,105 @@ A `.gitlab-ci.yml` file describes how each "stage" of your pipeline will work, g
 * test
 * deploy
 
+The "build" stage consist on building our previously defined image to be ready to be used on the rest of the
+pipeline.
+
+The "test" stage runs the test suite of our application inside the container of the image we built. It should include
+all of the tools used, such as static code analyzers, linters and the actual test suites.
+
+The "deploy" stage pushes our image to the Platform we use for Continuous Delivery and updates the Production
+(or Staging) environment with our latests changes. We will skip for now setting up this stage until we
+actually need to have one.
+
+Heres an example of a `.gitlab-ci.yml`:
+```yml
+# Stages to use in our pipeline
+stages:
+  - build
+  - test
+  - deploy
+
+# name of the Job
+build_image:
+  # in which stage to run on
+  stage: build
+  # ENV variables to be setup,
+  # certain variables are available on
+  # the CI, such as CI_COMMIT_SHORT_SHA
+  # that can be used on our pipeline
+  variables:
+    MIX_ENV: 'test'
+    DOCKER_TAG: '$CI_COMMIT_SHORT_SHA'
+  # The actual commands to run our application, 
+  # you can also define a "before_script" for setup
+  # and a "after_script" for cleanup as seen below
+  script:
+    - "docker-compose build"
+  # Specifies on which conditions to run this job
+  # for example only when not in these two branches
+  except:
+    - develop
+    - master
+
+run_tests:
+  stage: test
+  variables:
+    MIX_ENV: 'test'
+    DOCKER_TAG: '$CI_COMMIT_SHORT_SHA'
+  # As hinted before, docker-compose up starts
+  # all of the services, but does not wait for
+  # them to be ready. The DB can be up but still
+  # initializing when we ask it for requests, so
+  # our pipeline may fail. To prevent this you 
+  # can add a script to wait for the db to be ready
+  # before starting the actual script.
+  before_script:
+    - "docker-compose up -d"
+    - "./wait-for.sh db pg_isready"
+  script:
+    - "docker-compose exec -T api mix ecto.create"
+    - "docker-compose exec -T api mix ecto.migrate"
+    - "docker-compose exec -T api mix test"
+  # After script acts as a finally clause, so even if
+  # part of a script fails, this one will always be run
+  after_script:
+    - "docker-compose down"
+```
+You can read further on the [Gitlab Pipeline Reference](https://docs.gitlab.com/ee/ci/yaml/) for more
+information on what can you add to this file, as well as the full list of [ENV variables](https://docs.gitlab.com/ee/ci/variables/predefined_variables.html) provided by the runners that can be used
+on the pipeline.
+
+Here's a reference implementation of the `wait-for` script:
+```sh
+#!/bin/bash
+
+TRIES=0
+MAX_TRIES=60
+SERVICE=$1
+shift
+CMD=$@
+
+until docker-compose exec -T $SERVICE $CMD; do
+  TRIES=$((TRIES + 1))
+
+  if [ $TRIES -eq $MAX_TRIES ]; then
+    echo "Timed out after $TRIES tries"
+    exit 1
+  fi
+
+  sleep 1
+done
+
+exit 0
+```
+
+Some examples of `.gitlab-ci.yml`:
+* [Ditto](https://github.com/ecaresoft/ditto/blob/develop/.gitlab-ci.yml) [Java]
+* [Taxi Driver](https://github.com/ecaresoft/taxi-driver/blob/develop/.gitlab-ci.yml) [Javascript/Node(Micro)]
+* [Hermes](https://github.com/ecaresoft/hermes/blob/develop/.gitlab-ci.yml) [Ruby/Rails]
+* [Polaris](https://github.com/ecaresoft/polaris/blob/master/.gitlab-ci.yml) [Elixir/Phoenix/Elastic]
+* [Apollo API](https://github.com/ecaresoft/apollo-api/blob/master/.gitlab-ci.yml) [Elixir/Phoenix]
+* [Apollo Front](https://github.com/ecaresoft/apollo/blob/master/.gitlab-ci.yml) [Javascript/Node(Ember)]
 
 #### Running the Pipeline
 To test your pipeline, you have to have your repo on gitlab.  
@@ -213,5 +312,16 @@ happens.
 ## 4. Configure github & gitlab to use the pipeline
 TBD
 
-## 5. Add CD with AWS
+## 5. Add CD with a Platform
+To add a Continuous delivery you'll need to setup the project on a Platform and update the `.gitlab-ci.yml` with the deploy instructions.
+
+#### Setting up a Platform
+How to configure a project in:
+- [AWS Fargate](https://docs.google.com/document/d/1TkZE9iiuL9Jn7bWIqVRNcfGJrj3yIQ94wWDh4NAc_XQ/edit)
+
+#### Updating gitlab pipeline to deploy
 TBD
+
+
+
+

@@ -41,17 +41,36 @@ Some examples of `docker-compose.yml` files:
 * [Polaris](https://github.com/ecaresoft/polaris/blob/master/docker-compose.yml)
 * [Apollo API](https://github.com/ecaresoft/apollo-api/blob/master/docker-compose.yml)
 * [Apollo Front](https://github.com/ecaresoft/apollo/blob/master/docker-compose.yml)
+* [Nimbo API](https://github.com/ecaresoft/nimbox-api/blob/develop/docker-compose.yml)
 
 ### Add gitlab-ci configuration
 After the whole application is ready, you can then add a Pipeline using gitlab.
 
+#### Making the Pipeline
 A `gitlab-ci.yml` file describes how each "stage" of your pipeline will work, generally we have 3 stages:
 * build
 * test
 * deploy
 
-To test your pipeline, you have to have your repo on gitlab. If your repo is on github, you'll have to 
-mirror it.
+
+#### Running the Pipeline
+To test your pipeline, you have to have your repo on gitlab. 
+
+If your repo is on github, you'll have to mirror it.
+1. Go to the [new project page](https://gitlab.com/projects/new) on gitlab
+2. Click on "Import project"
+3. Click on "Github"
+4. List your Github Repositories
+5. Find the Repo you want to import from the list
+  * Make sure the dropdown has "ecaresoft" instead of your username
+6. Click import
+
+After your repo is on Github, you'll have to configure the Runner to run the pipeline.
+1. Go to your Repo page
+2. Click on "Settings" > "CI/CD"
+3. Expand the "Runners" tab
+4. Disable "Shared Runners"
+5. Enable 1 of our runners on the left.
 
 ### Configure github & gitlab to use the pipeline
 TBD

@@ -9,7 +9,7 @@ Setting up a project's CI/CD is easy, you just have to follow these steps:
 ## 1. Create a Dockerfile
 [Docker](https://www.docker.com/) is a container system used by many, and is needed to simplify our test environment. 
 
-Creating a `Dockerfile` consist on detailing the steps needed to build our application and end up with a working environment. So setting up 
+Creating a `Dockerfile` consist on detailing the steps needed to build our application and end up with a working environment.
 
 Some general guidelines:
 * General structure:
@@ -19,6 +19,53 @@ Some general guidelines:
   * Source
   * Start the application
 * Order is important! Each line has a cache, so only when a file changes the next steps are rerun, the rest use the cache. So put the most likely to change files last.
+* If your application has compiled files, consider using [multi stage builds](https://docs.docker.com/develop/develop-images/multistage-build/) to reduce the size of your images.
+
+Here is an example of a `Dockerfile`
+```Dockerfile
+# Base image to use, generally each language has an image already
+# Alpine versions of images are smaller than their counterparts, use them if you can
+# Use specific versions on your images, incompatibilities may show up if you always use the latest version
+FROM elixir:1-8-alpine
+
+# Environment variables should only be declared here if they are needed to build the image
+# and passed using ARG, otherwise save them for when you actually start up the container
+ARG MIX_ENV
+ENV MIX_ENV $MIX_ENV
+
+WORKDIR /home/apollo
+
+RUN mix local.hex --force
+RUN mix local.rebar --force
+
+# Fetch dependencies and other tools you'll need to build your application
+# copy the files and run the command to fetch them
+RUN apk --no-cache add --virtual native-deps \
+  g++ gcc libgcc libstdc++ linux-headers autoconf automake make nasm python git
+
+COPY mix.exs .
+COPY mix.lock .
+
+RUN mix deps.get
+
+# Copy the source files of your application, as the configuration files are less likely to change
+# than the code, so put those first.
+# Copy only the files you actually need to run (or test) the application, for example, you don't need
+# to copy the Dockerfile into a container.
+COPY .formatter.exs .
+COPY config ./config
+COPY priv ./priv
+COPY test ./test
+COPY lib ./lib
+
+# Ensure your project is built before starting it, even if it your server does automatically.
+# Prevent clogging of the log when starting, and other funky business when buiding a lot of images
+RUN mix compile
+
+# Run the application, CMD is preferred over ENTRYPOINT as it can be substituted more easily if
+# needed (for example in tests)
+CMD ["mix" "phx.server"]
+```
 
 Some examples of `Dockerfile`s:
 * [Taxi Driver](https://github.com/ecaresoft/taxi-driver/blob/develop/Dockerfile) [Javascript/Node(Micro)]

@@ -35,7 +35,12 @@ application needs to be able to function, such as the Database. For that, we use
 all of the services and link them together.
 
 Some examples of `docker-compose.yml` files:
-* TBA
+* [Taxi Driver](https://github.com/ecaresoft/taxi-driver/blob/develop/docker-compose.yml)
+* [Hermes](https://github.com/ecaresoft/hermes/blob/develop/docker-compose.yml)
+* [Ditto](https://github.com/ecaresoft/ditto/blob/develop/docker-compose.yml)
+* [Polaris](https://github.com/ecaresoft/polaris/blob/master/docker-compose.yml)
+* [Apollo API](https://github.com/ecaresoft/apollo-api/blob/master/docker-compose.yml)
+* [Apollo Front](https://github.com/ecaresoft/apollo/blob/master/docker-compose.yml)
 
 ### Add gitlab-ci configuration
 After the whole application is ready, you can then add a Pipeline using gitlab.

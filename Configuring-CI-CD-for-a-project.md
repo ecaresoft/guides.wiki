@@ -77,12 +77,21 @@ If your repo is on github, you'll have to mirror it.
     * Check both "Overwrite diverged branches" & "Trigger pipelines for mirror updates" boxes
     * Click mirror repository
 
-After your repo is on Github, you'll have to configure the Runner to run the pipeline.
+After your repo is on Gitlab, you'll have to configure the Runner to run the pipeline.
 1. Go to your Repo page
 2. Click on "Settings" > "CI/CD"
 3. Expand the "Runners" tab
 4. Disable "Shared Runners"
 5. Enable 1 of our runners on the left.
+
+To trigger the pipeline and see the results of your work, push to the Repo (to a branch that contains a `.gitlab-ci.yml`) and see the Job being run
+
+If you are using a Mirror, Gitlab takes a while to make the Pull of your changes, you can trigger it manually
+by clicking on the "Settings" > "Repo" > "Mirroring Repositories" and then click the "Refresh Icon" next to
+the pull mirror.
+
+On the next step we'll see how to configure it so pipelines are triggered automatically when a push to github
+happens.
 
 ## 4. Configure github & gitlab to use the pipeline
 TBD

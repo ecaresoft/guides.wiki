@@ -1,12 +1,12 @@
 Setting up a project's CI/CD is easy, you just have to follow these steps:
 
-1. Create a Dockerfile
-2. Setup docker-compose
-3. Add gitlab-ci configuration
-4. Configure github & gitlab to use the pipeline
-5. Add CD with AWS
+1. [Create a Dockerfile](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
+2. [Setup docker-compose](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
+3. [Add gitlab-ci configuration](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
+4. [Configure github & gitlab to use the pipeline](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
+5. [Add CD with AWS](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
 
-### Create a Dockerfile
+## 1. Create a Dockerfile
 [Docker](https://www.docker.com/) is a container system used by many, and is needed to simplify our test environment. 
 
 Creating a `Dockerfile` consist on detailing the steps needed to build our application and end up with a working environment. So setting up 
@@ -29,7 +29,7 @@ Some examples of `Dockerfile`s:
 * [Nimbo API](https://github.com/ecaresoft/nimbox-api/blob/develop/Dockerfile) [Ruby/Rails]
 * [Ditto](https://github.com/ecaresoft/ditto/blob/develop/Dockerfile.build) [Java]
 
-### Setup docker-compose
+## 2. Setup docker-compose
 Once the core of the application is dockerized, you also need to add the different services that the
 application needs to be able to function, such as the Database. For that, we use docker-compose to start
 all of the services and link them together.
@@ -43,7 +43,7 @@ Some examples of `docker-compose.yml` files:
 * [Apollo Front](https://github.com/ecaresoft/apollo/blob/master/docker-compose.yml)
 * [Nimbo API](https://github.com/ecaresoft/nimbox-api/blob/develop/docker-compose.yml)
 
-### Add gitlab-ci configuration
+## 3. Add gitlab-ci configuration
 After the whole application is ready, you can then add a Pipeline using gitlab.
 
 #### Making the Pipeline
@@ -84,8 +84,8 @@ After your repo is on Github, you'll have to configure the Runner to run the pip
 4. Disable "Shared Runners"
 5. Enable 1 of our runners on the left.
 
-### Configure github & gitlab to use the pipeline
+## 4. Configure github & gitlab to use the pipeline
 TBD
 
-### Add CD with AWS
+## 5. Add CD with AWS
 TBD

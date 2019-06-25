@@ -24,12 +24,15 @@ Some general guidelines:
 Here is an example of a `Dockerfile`
 ```Dockerfile
 # Base image to use, generally each language has an image already
-# Alpine versions of images are smaller than their counterparts, use them if you can
-# Use specific versions on your images, incompatibilities may show up if you always use the latest version
+# Alpine versions of images are smaller than their counterparts, 
+# use them if you can
+# Use specific versions on your images, incompatibilities may 
+# show up if you always use the latest version
 FROM elixir:1-8-alpine
 
-# Environment variables should only be declared here if they are needed to build the image
-# and passed using ARG, otherwise save them for when you actually start up the container
+# Environment variables should only be declared here only if
+# they are needed to build the image and passed using ARG, 
+# otherwise save them for when you actually start up the container
 ARG MIX_ENV
 ENV MIX_ENV $MIX_ENV
 
@@ -39,7 +42,9 @@ RUN mix local.hex --force
 RUN mix local.rebar --force
 
 # Fetch dependencies and other tools you'll need to build your application
-# copy the files and run the command to fetch them
+# Copy the files and run the command to fetch them
+# Sometimes your build requires fetching pacakges not provided by the
+# base image, check your base image packet manager and use it to fetch them
 RUN apk --no-cache add --virtual native-deps \
   g++ gcc libgcc libstdc++ linux-headers autoconf automake make nasm python git
 
@@ -48,22 +53,23 @@ COPY mix.lock .
 
 RUN mix deps.get
 
-# Copy the source files of your application, as the configuration files are less likely to change
-# than the code, so put those first.
-# Copy only the files you actually need to run (or test) the application, for example, you don't need
-# to copy the Dockerfile into a container.
+# Copy the source files of your application, as the configuration files are 
+# less likely to change than the code, so put those first.
+# Copy only the files you actually need to run (or test) the application, for
+# example, you don't need to copy the Dockerfile into a container.
 COPY .formatter.exs .
 COPY config ./config
 COPY priv ./priv
 COPY test ./test
 COPY lib ./lib
 
-# Ensure your project is built before starting it, even if it your server does automatically.
-# Prevent clogging of the log when starting, and other funky business when buiding a lot of images
+# Ensure your project is built before starting it, even if it your server 
+# does automatically. Prevents clogging of the log when starting, and other 
+# funky business when buiding a lot of images
 RUN mix compile
 
-# Run the application, CMD is preferred over ENTRYPOINT as it can be substituted more easily if
-# needed (for example in tests)
+# Run the application, CMD is preferred over ENTRYPOINT as it 
+# can be substituted more easily if needed (for example in tests)
 CMD ["mix" "phx.server"]
 ```
 

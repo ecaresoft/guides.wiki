@@ -47,7 +47,7 @@ Some examples of `docker-compose.yml` files:
 After the whole application is ready, you can then add a Pipeline using gitlab.
 
 #### Making the Pipeline
-A `gitlab-ci.yml` file describes how each "stage" of your pipeline will work, generally we have 3 stages:
+A `.gitlab-ci.yml` file describes how each "stage" of your pipeline will work, generally we have 3 stages:
 * build
 * test
 * deploy

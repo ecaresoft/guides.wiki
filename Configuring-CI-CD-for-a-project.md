@@ -1,10 +1,10 @@
 Setting up a project's CI/CD is easy, you just have to follow these steps:
 
 1. [Create a Dockerfile](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
-2. [Setup docker-compose](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
-3. [Add gitlab-ci configuration](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
-4. [Configure github & gitlab to use the pipeline](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
-5. [Add CD with a Platform](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
+2. [Setup docker-compose](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#2-setup-docker-compose)
+3. [Add gitlab-ci configuration](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#3-add-gitlab-ci-configuration)
+4. [Configure github & gitlab to use the pipeline](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#4-configure-github--gitlab-to-use-the-pipeline)
+5. [Add CD with a Platform](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#5-add-cd-with-a-platform)
 
 ## 1. Create a Dockerfile
 [Docker](https://www.docker.com/) is a container system used by many, and is needed to simplify our test environment. 
@@ -310,7 +310,34 @@ On the next step we'll see how to configure it so pipelines are triggered automa
 happens.
 
 ## 4. Configure github & gitlab to use the pipeline
-TBD
+If you are using github, you can configure it to integrate seamlessly with the Gitlab CI Pipeline.
+
+#### Configure gitlab integration on Github
+1. Head over to the Repo page on gitlab
+2. Click on "Settings" > "Integrations"
+3. Under "Project services", select "Github"
+4. Fill out the form
+    * Check "active"
+    * Enter your [github personal access token](https://github.com/settings/tokens)
+    * Enter the url of your project, which should look something like this:
+      `https://github.com/ecaresoft/REPO`, replacing `REPO` for the name of the project
+    * Enable "Static status check names"
+    * Click on "Test settings and save changes"
+
+#### Trigger mirror pulls when pushing to Github
+1. Find out the Gitlab repo id using the [Gitlab API](https://docs.gitlab.com/ee/api/projects.html) & your [Gitlab Personal Access Token](https://gitlab.com/profile/personal_access_tokens)
+    * Use the url: `https://gitlab.com/api/v4/projects?private_token=TOKEN&visibility=private&search=REPO`, 
+      replacing `TOKEN` for your personal access token & `REPO` for the name of the project
+2. Head over to Repo page on Github
+3. Click on "Settings" > "Webhooks"
+4. Click "Add Webhook"
+5. Fill out the form
+    * Payload url should be like: `https://gitlab.com/api/v4/projects/PROJECT_ID/mirror/pull?private_token=TOKEN`, replacing `PROJECT_ID` for the Gitlab Repo id & `TOKEN` for your personal access token.
+    * Leave "Content type" & "Secret" as is
+    * Under "Which events would you like to trigger this webhook?", select "Let me select individual events."
+    * Enable "Pull requests" only, disable "Pushes" if enabled
+    * Leave "Active" checked
+    * Click on "Add Webhook"
 
 ## 5. Add CD with a Platform
 To add a Continuous delivery you'll need to setup the project on a Platform and update the `.gitlab-ci.yml` with the deploy instructions.

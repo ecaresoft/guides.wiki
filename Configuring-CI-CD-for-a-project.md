@@ -1,10 +1,10 @@
 Setting up a project's CI/CD is easy, you just have to follow these steps:
 
-1. [Create a Dockerfile](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#1-create-a-dockerfile)
-2. [Setup docker-compose](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#2-setup-docker-compose)
-3. [Add gitlab-ci configuration](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#3-add-gitlab-ci-configuration)
-4. [Configure github & gitlab to use the pipeline](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#4-configure-github--gitlab-to-use-the-pipeline)
-5. [Add CD with a Platform](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project/_edit#5-add-cd-with-a-platform)
+1. [Create a Dockerfile](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project#1-create-a-dockerfile)
+2. [Setup docker-compose](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project#2-setup-docker-compose)
+3. [Add gitlab-ci configuration](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project#3-add-gitlab-ci-configuration)
+4. [Configure github & gitlab to use the pipeline](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project#4-configure-github--gitlab-to-use-the-pipeline)
+5. [Add CD with a Platform](https://github.com/ecaresoft/guides/wiki/Configuring-CI-CD-for-a-project#5-add-cd-with-a-platform)
 
 ## 1. Create a Dockerfile
 [Docker](https://www.docker.com/) is a container system used by many, and is needed to simplify our test environment. 

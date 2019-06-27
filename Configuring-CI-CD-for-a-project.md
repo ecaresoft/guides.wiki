@@ -181,11 +181,12 @@ actually need to have one.
 
 Heres an example of a `.gitlab-ci.yml`:
 ```yml
-# Stages to use in our pipeline
+# Stages to use in our pipeline, note that
+# "deploy" is disabled for now
 stages:
   - build
   - test
-  - deploy
+  # - deploy
 
 # name of the Job
 build_image:
@@ -347,8 +348,92 @@ How to configure a project in:
 - [AWS Fargate](https://docs.google.com/document/d/1TkZE9iiuL9Jn7bWIqVRNcfGJrj3yIQ94wWDh4NAc_XQ/edit)
 
 #### Updating gitlab pipeline to deploy
-TBD
+After the project has been setup, you should have a set of steps needed to deploy to it using CLI tool. This
+steps should be added to your projects' CI configuration so that they can be deployed automatically when
+integrating code into the production ready branches.
 
+A production ready environment usually has different set of instructions when building & testing the application
+which result in custom job for each stage. Gitlab CI has the ability to support this via configuration in the
+`.gitlab-ci.yml`, like setting up the `except` and `only` clauses in a jobs' description.
 
+```yml
+stages:
+  - build
+  - test
+  - deploy
 
+build_image:
+  stage: build
+  variables:
+    MIX_ENV: 'test'
+    DOCKER_TAG: '$CI_COMMIT_SHORT_SHA'
+  script:
+    - "docker-compose build"
+  # Note the except here, even if you have matching stages
+  # this job will only run for non production ready branches
+  except:
+    - develop
+    - master
+  
+build_staging_image:
+  stage: build
+  variables:
+    MIX_ENV: 'prod'
+    DOCKER_TAG: 'staging'
+  # These are added steps to be able to deploy to AWS, if your
+  # application or platform need more steps on the build phase
+  # you should add them here
+  before_script:
+    - "$(aws ecr get-login --no-include-email --region us-west-2)"
+  script:
+    - "docker-compose build"
+    - "docker tag polaris:staging $AWS_CONTAINER_REGISTRY:staging"
+  after_script:
+    - "docker logout $AWS_CONTAINER_REGISTRY"
+  # Enable this job only for develop, this should match
+  # against the default configuration (except: develop, master)
+  only:
+    - develop
 
+# If you have another environment, you can add another job
+# to build its image and then use it in another stage
+build_production_image:
+  stage: build
+  variables:
+    MIX_ENV: 'prod'
+    # Note the difference here
+    DOCKER_TAG: 'production'
+  before_script:
+    - "$(aws ecr get-login --no-include-email --region us-west-2)"
+  script:
+    - "docker-compose build"
+    - "docker tag polaris:staging $AWS_CONTAINER_REGISTRY:staging"
+  after_script:
+    - "docker logout $AWS_CONTAINER_REGISTRY"
+  only:
+    # And here
+    - master
+
+# The different between test stage are omitted. Only the 
+# deploy example is here, but you can the examples as
+# reference on how to setup them up
+deploy_staging_image:
+  stage: deployment
+  before_script:
+    - "$(aws ecr get-login --no-include-email --region us-west-2)"
+  # Heres the example script to deploy to AWS Fargate
+  # but this should match your platform CLI tool script
+  # for deploying application
+  script:
+    - "docker push $AWS_CONTAINER_REGISTRY:staging"
+    - "ecs-cli configure --cluster cirrus --region us-west-2 --default-launch-type FARGATE --config-name cirrus"
+    - "ecs-cli compose --project-name polaris-staging --file fargate-compose-staging.yml service up --timeout 30
+      --cluster-config cirrus --force-deployment"
+  after_script:
+    - "docker logout $AWS_CONTAINER_REGISTRY"
+  only:
+    - develop
+```
+
+After you configure this, whenever you merge into a production ready branch a specific set of steps are run
+and then automatically deploys into your environment, completing the CI/CD cycle.

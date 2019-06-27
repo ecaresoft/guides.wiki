@@ -25,14 +25,14 @@ Here is an example of a `Dockerfile`
 ```Dockerfile
 # Base image to use, generally each language has an image already
 # Alpine versions of images are smaller than their counterparts, 
-# use them if you can
+# use them if you can.
 # Use specific versions on your images, incompatibilities may 
-# show up if you always use the latest version
+# show up if you always use the latest version.
 FROM elixir:1-8-alpine
 
 # Environment variables should only be declared here only if
 # they are needed to build the image and passed using ARG, 
-# otherwise save them for when you actually start up the container
+# otherwise save them for when you actually start up the container.
 ARG MIX_ENV
 ENV MIX_ENV $MIX_ENV
 
@@ -41,10 +41,10 @@ WORKDIR /home/apollo
 RUN mix local.hex --force
 RUN mix local.rebar --force
 
-# Fetch dependencies and other tools you'll need to build your application
-# Copy the files and run the command to fetch them
-# Sometimes your build requires fetching pacakges not provided by the
-# base image, check your base image packet manager and use it to fetch them
+# Fetch dependencies and other tools you'll need to build your application.
+# Copy the files and run the command to fetch them.
+# Sometimes your build requires fetching packages not provided by the
+# base image, check your base image packet manager and use it to fetch them.
 RUN apk --no-cache add --virtual native-deps \
   g++ gcc libgcc libstdc++ linux-headers autoconf automake make nasm python git
 
@@ -63,13 +63,13 @@ COPY priv ./priv
 COPY test ./test
 COPY lib ./lib
 
-# Ensure your project is built before starting it, even if it your server 
-# does automatically. Prevents clogging of the log when starting, and other 
-# funky business when buiding a lot of images
+# Ensure your project is built before starting it, even if it your "start" 
+# command does automatically. Prevents clogging of the log when starting, 
+# and other  funky business when building a lot of images.
 RUN mix compile
 
 # Run the application, CMD is preferred over ENTRYPOINT as it 
-# can be substituted more easily if needed (for example in tests)
+# can be substituted more easily if needed (for example in tests).
 CMD ["mix" "phx.server"]
 ```
 
@@ -97,10 +97,10 @@ Here is an example of a `docker-compose.yml`:
 version: '3'
 # Each key under services represents the name of the
 # service docker-compose will assign to it as well
-# as a container that will be started
+# as a container that will be started.
 services:
   db:
-    # remember to be specific on the version
+    # remember to be specific on the version!
     image: postgres:11.3-alpine
     ports:
       - "5432:5432"
@@ -110,27 +110,29 @@ services:
       - "9200:9200"
       - "9300:9300"
   api:
-    # if you add image to the core app, it will
-    # name and tag added to the image
+    # if you add "image" to the core service, it will
+    # name and tag the image as the string provided.
     # compose also supports the ${VAR} syntax to
     # replace env vars, adding `:-default` sets up a
     # default value to the var, ie ${VAR:-default}
     image: "polaris:${DOCKER_TAG:-latest}"
     # Adding build makes it so compose takes our
     # Dockerfile and builds it instead of downloading
-    # a image 
+    # a preexisting image .
     build:
       context: ./
       # Supplies the ARG to the Dockerfile
       args:
         - MIX_ENV=${MIV_ENV:-dev}
     # Work around so that you can use "localhost"
-    # in your application config
+    # in your application config.
+    # WARNING: does not work on Mac
     network_mode: host
     ports:
       - "4000:4000"
     # Setups up the env vars for the container.
     # You can exec into it and check their values
+    # if you want to see their values.
     environment:
       - MIX_ENV=${MIX_ENV:-dev}
       - DB_USER=${DB_USER}
@@ -142,7 +144,7 @@ services:
       - ELASTIC_URL=${ELASTIC_URL}
     # Specifies the order or services to be run, ie
     # waits for DB and Elastic to be up (not ready!)
-    # before starting the API
+    # before starting the API.
     depends_on:
       - db
       - elastic
@@ -182,7 +184,7 @@ actually need to have one.
 Heres an example of a `.gitlab-ci.yml`:
 ```yml
 # Stages to use in our pipeline, note that
-# "deploy" is disabled for now
+# "deploy" is disabled for now.
 stages:
   - build
   - test
@@ -195,17 +197,17 @@ build_image:
   # ENV variables to be setup,
   # certain variables are available on
   # the CI, such as CI_COMMIT_SHORT_SHA
-  # that can be used on our pipeline
+  # that can be used on our pipeline.
   variables:
     MIX_ENV: 'test'
     DOCKER_TAG: '$CI_COMMIT_SHORT_SHA'
   # The actual commands to run our application, 
   # you can also define a "before_script" for setup
-  # and a "after_script" for cleanup as seen below
+  # and a "after_script" for cleanup as seen below.
   script:
     - "docker-compose build"
   # Specifies on which conditions to run this job
-  # for example only when not in these two branches
+  # for example only when not in these two branches.
   except:
     - develop
     - master
@@ -230,7 +232,7 @@ run_tests:
     - "docker-compose exec -T api mix ecto.migrate"
     - "docker-compose exec -T api mix test"
   # After script acts as a finally clause, so even if
-  # part of a script fails, this one will always be run
+  # part of a script fails, this one will always be run.
   after_script:
     - "docker-compose down"
 ```
@@ -370,7 +372,7 @@ build_image:
   script:
     - "docker-compose build"
   # Note the except here, even if you have matching stages
-  # this job will only run for non production ready branches
+  # this job will only run for non production ready branches.
   except:
     - develop
     - master
@@ -382,7 +384,7 @@ build_staging_image:
     DOCKER_TAG: 'staging'
   # These are added steps to be able to deploy to AWS, if your
   # application or platform need more steps on the build phase
-  # you should add them here
+  # you should add them here.
   before_script:
     - "$(aws ecr get-login --no-include-email --region us-west-2)"
   script:
@@ -391,12 +393,14 @@ build_staging_image:
   after_script:
     - "docker logout $AWS_CONTAINER_REGISTRY"
   # Enable this job only for develop, this should match
-  # against the default configuration (except: develop, master)
+  # against the default configuration (except: develop, master).
   only:
     - develop
 
 # If you have another environment, you can add another job
-# to build its image and then use it in another stage
+# to build its image and then use it in another stage. 
+# This is an example for the "production" env, you can
+# compare it to the "staging" one above.
 build_production_image:
   stage: build
   variables:
@@ -415,15 +419,15 @@ build_production_image:
     - master
 
 # The different between test stage are omitted. Only the 
-# deploy example is here, but you can the examples as
-# reference on how to setup them up
+# deploy example is here, but you can use the examples as
+# reference on how to setup them up.
 deploy_staging_image:
   stage: deployment
   before_script:
     - "$(aws ecr get-login --no-include-email --region us-west-2)"
   # Heres the example script to deploy to AWS Fargate
   # but this should match your platform CLI tool script
-  # for deploying application
+  # for deploying applications.
   script:
     - "docker push $AWS_CONTAINER_REGISTRY:staging"
     - "ecs-cli configure --cluster cirrus --region us-west-2 --default-launch-type FARGATE --config-name cirrus"

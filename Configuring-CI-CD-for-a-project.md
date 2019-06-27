@@ -430,9 +430,10 @@ deploy_staging_image:
   # for deploying applications.
   script:
     - "docker push $AWS_CONTAINER_REGISTRY:staging"
-    - "ecs-cli configure --cluster cirrus --region us-west-2 --default-launch-type FARGATE --config-name cirrus"
-    - "ecs-cli compose --project-name polaris-staging --file fargate-compose-staging.yml service up --timeout 30
-      --cluster-config cirrus --force-deployment"
+    - "ecs-cli configure --cluster cirrus --region us-west-2 --default-launch-type 
+      FARGATE --config-name cirrus"
+    - "ecs-cli compose --project-name polaris-staging --file fargate-compose-staging.yml 
+      service up --timeout 30 --cluster-config cirrus --force-deployment"
   after_script:
     - "docker logout $AWS_CONTAINER_REGISTRY"
   only:

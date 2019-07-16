@@ -348,6 +348,7 @@ To add a Continuous delivery you'll need to setup the project on a Platform and 
 #### Setting up a Platform
 How to configure a project in:
 - [AWS Fargate](https://docs.google.com/document/d/1TkZE9iiuL9Jn7bWIqVRNcfGJrj3yIQ94wWDh4NAc_XQ/edit)
+- [AWS S3](https://github.com/ecaresoft/guides/wiki/Setup-AWS-S3-for-Frontend-Apps)
 
 #### Updating gitlab pipeline to deploy
 After the project has been setup, you should have a set of steps needed to deploy to it using CLI tool. This

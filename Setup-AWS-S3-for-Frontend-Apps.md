@@ -11,7 +11,7 @@ S3 has a service which can turn a bucket into a web hosting site and is easy to 
 7. Select "Static web hosting"
     * Check "Use this bucket to host a website"
     * For "Index Document", set "index.html"
-    * For "Error document", set "error.html"
+    * For "Error document", set "index.html" as well
     * You can leave "Redirection rules (optional)" blank
     * Note the website url: `http://<bucket-name>.s3-website-<region>.amazonaws.com`
 8. Select "Permissions" > "Bucket Policy"

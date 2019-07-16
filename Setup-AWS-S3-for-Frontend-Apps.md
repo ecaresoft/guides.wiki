@@ -51,7 +51,7 @@ docker-compose up -d
 # run the build command
 docker-compose exec front ember build
 # hack to use cp in docker compose
-# "myapp/dist" is dir in the container that the build is placed
+# "myapp/dist" is the dir in the container where the build is placed
 docker cp $(docker-compose):myapp/dist .
 ```
 

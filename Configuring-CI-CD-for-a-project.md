@@ -328,9 +328,10 @@ If you are using github, you can configure it to integrate seamlessly with the G
     * Click on "Test settings and save changes"
 
 #### Trigger mirror pulls when pushing to Github
-1. Find out the Gitlab repo id using the [Gitlab API](https://docs.gitlab.com/ee/api/projects.html) & your [Gitlab Personal Access Token](https://gitlab.com/profile/personal_access_tokens)
-    * Use the url: `https://gitlab.com/api/v4/projects?private_token=TOKEN&visibility=private&search=REPO`, 
-      replacing `TOKEN` for your personal access token & `REPO` for the name of the project
+1. Find out the Gitlab repo id:
+    * Go to your projects' main page ("Project" > "Details")
+    * Copy the id found under the name, it should look like this:
+          * `Project ID: 12847555`
 2. Head over to Repo page on Github
 3. Click on "Settings" > "Webhooks"
 4. Click "Add Webhook"
